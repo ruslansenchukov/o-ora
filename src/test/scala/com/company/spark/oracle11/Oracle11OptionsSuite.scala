@@ -172,4 +172,28 @@ final class Oracle11OptionsSuite extends AnyFunSuite {
 
     assert(error.getMessage.contains("maxInListSize"))
   }
+  private val baseOptions = Map("url" -> "u", "user" -> "a", "password" -> "secret-test-value", "dbtable" -> "T")
+
+  test("reject Oracle IN list size above 1000") {
+    intercept[IllegalArgumentException] {
+      Oracle11Options.fromMap(baseOptions + ("maxInListSize" -> "1001"))
+    }
+  }
+
+  test("reject negative schema cache TTL") {
+    intercept[IllegalArgumentException] {
+      Oracle11Options.fromMap(baseOptions + ("schemaCacheTtlSec" -> "-1"))
+    }
+  }
+
+  test("options string does not expose credentials") {
+    assert(!Oracle11Options.fromMap(baseOptions).toString.contains("secret-test-value"))
+  }
+
+  test("reject out of range native port") {
+    intercept[IllegalArgumentException] {
+      Oracle11Options.fromMap((baseOptions - "url") ++ Map(
+        "oracle.host" -> "localhost", "oracle.port" -> "65536", "oracle.sid" -> "XE"))
+    }
+  }
 }
