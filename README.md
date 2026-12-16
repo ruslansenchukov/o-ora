@@ -172,6 +172,10 @@ Output includes:
 
 ## Notes and current limitations
 
+- Native OCI currently parses legacy JDBC timeout options (`connectTimeoutMs`, `readTimeoutMs`, `queryTimeoutSec`) but does not enforce them. Configure Oracle Net/client timeouts separately; do not rely on these options for native execution.
+- `maxInListSize` must be between 1 and 1000 for Oracle 11g. `schemaCacheTtlSec` must be non-negative.
+- For integration tests, prefer `ORACLE_USER` and `ORACLE_PASSWORD` environment variables rather than credentials on the command line.
+
 - Read-only connector (no write path yet)
 - Manual partitioning only in native v1
 - `RAW/BLOB` are currently explicit unsupported in native schema mapping path
@@ -209,3 +213,6 @@ Delta (native vs jdbc)
   rows_per_sec improvement: 86.34%
   speedup native_vs_jdbc: 1.863x
 ```
+## Experimental Trino connector
+
+A separate read-only connector targets Trino 484 / Java 25 and shares the native OCI sources with Spark. See [Trino connector build, deployment and limitations](trino-connector/README.md). It does not replace the existing Spark artifact.

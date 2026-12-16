@@ -1,0 +1,4 @@
+FROM python:3.11-slim
+RUN pip install --no-cache-dir oracledb==2.5.1 trino==0.337.0
+WORKDIR /app
+COPY common.py generate_data.py trino_benchmark.py report.py /app/
