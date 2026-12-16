@@ -1,0 +1,5 @@
+connector.name=oracle-native
+oracle.connect-string=//oracle-host:1521/ORCL
+oracle.user=${ENV:ORACLE_USER}
+oracle.password=${ENV:ORACLE_PASSWORD}
+oracle.fetch-size=1000

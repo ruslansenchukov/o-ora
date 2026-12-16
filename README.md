@@ -213,3 +213,6 @@ Delta (native vs jdbc)
   rows_per_sec improvement: 86.34%
   speedup native_vs_jdbc: 1.863x
 ```
+## Experimental Trino connector
+
+A separate read-only connector targets Trino 484 / Java 25 and shares the native OCI sources with Spark. See [Trino connector build, deployment and limitations](trino-connector/README.md). It does not replace the existing Spark artifact.

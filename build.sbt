@@ -77,3 +77,16 @@ lazy val root = (project in file("."))
       case path                                        => (assembly / assemblyMergeStrategy).value(path)
     }
   )
+
+
+// Compile the same OCI sources independently of Spark.
+lazy val ociCore = (project in file("oci-core"))
+  .settings(
+    name := "o-ora-core",
+    Compile / unmanagedSourceDirectories := Seq(
+      baseDirectory.value.getParentFile / "src/main/scala/com/company/spark/oracle/oci"),
+    libraryDependencies ++= Seq(
+      "net.java.dev.jna" % "jna" % jnaVersion,
+      "net.java.dev.jna" % "jna-platform" % jnaVersion),
+    assembly / assemblyJarName := "o-ora-core.jar"
+  )

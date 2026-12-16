@@ -170,6 +170,7 @@ final class OciDefine private (
     if (indicator == -1) {
       return null
     }
+    require(indicator == 0, s"Truncated or invalid OCI value in column ${column.name}: indicator=$indicator")
 
     val offset = currentRowOffset * rowSize
     val rawLength =
@@ -183,7 +184,8 @@ final class OciDefine private (
            OciDataType.SQLT_AVC | OciDataType.SQLT_VCS | OciDataType.SQLT_LNG |
            OciDataType.SQLT_RDD =>
         val bytes = valueMemory.getByteArray(offset, math.min(actualLength, column.dataSize))
-        new String(bytes, StandardCharsets.UTF_8).trim
+        val length = if (bytes.nonEmpty && bytes.last == 0) bytes.length - 1 else bytes.length
+        new String(bytes, 0, length, StandardCharsets.UTF_8)
 
       case OciDataType.SQLT_NUM | OciDataType.SQLT_VNU =>
         // NUMBER returned as string for precision
