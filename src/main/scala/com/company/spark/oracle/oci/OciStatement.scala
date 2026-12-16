@@ -131,6 +131,7 @@ final class OciStatement private[oci] (
 
   private def setPrefetch(rows: Int): Unit = {
     val mem = new Memory(4)
+    mem.clear()
     mem.setInt(0, rows)
 
     val status = OciLibrary.instance.OCIAttrSet(
@@ -149,6 +150,7 @@ final class OciStatement private[oci] (
 
   private def getIntAttr(attr: Int): Int = {
     val value = new Memory(4)
+    value.clear()
     val size = new IntByReference()
 
     val status = OciLibrary.instance.OCIAttrGet(
@@ -205,6 +207,7 @@ object OciColumnDef {
   def fromParam(paramHandle: Pointer, errorHandle: Pointer, position: Int): OciColumnDef = {
     // Get column name
     val nameBuf = new Memory(Native.POINTER_SIZE.toLong)
+    nameBuf.clear()
     val nameSize = new IntByReference()
     var status = OciLibrary.instance.OCIAttrGet(
       paramHandle,
@@ -228,6 +231,7 @@ object OciColumnDef {
 
     // Get data type
     val typeBuf = new Memory(2)
+    typeBuf.clear()
     status = OciLibrary.instance.OCIAttrGet(
       paramHandle,
       OciDescriptorType.OCI_DTYPE_PARAM,
@@ -239,6 +243,7 @@ object OciColumnDef {
 
     // Get data size
     val sizeBuf = new Memory(4)
+    sizeBuf.clear()
     status = OciLibrary.instance.OCIAttrGet(
       paramHandle,
       OciDescriptorType.OCI_DTYPE_PARAM,
@@ -250,6 +255,7 @@ object OciColumnDef {
 
     // Get precision
     val precBuf = new Memory(2)
+    precBuf.clear()
     status = OciLibrary.instance.OCIAttrGet(
       paramHandle,
       OciDescriptorType.OCI_DTYPE_PARAM,
@@ -261,6 +267,7 @@ object OciColumnDef {
 
     // Get scale
     val scaleBuf = new Memory(1)
+    scaleBuf.clear()
     status = OciLibrary.instance.OCIAttrGet(
       paramHandle,
       OciDescriptorType.OCI_DTYPE_PARAM,
@@ -272,6 +279,7 @@ object OciColumnDef {
 
     // Get nullable
     val nullBuf = new Memory(1)
+    nullBuf.clear()
     status = OciLibrary.instance.OCIAttrGet(
       paramHandle,
       OciDescriptorType.OCI_DTYPE_PARAM,

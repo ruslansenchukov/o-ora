@@ -7,7 +7,7 @@ import java.util.*;
 public final class OraPlugin implements Plugin {
     @Override public Iterable<ConnectorFactory> getConnectorFactories() { return List.of(new Factory()); }
     public static final class Factory implements ConnectorFactory {
-        @Override public String getName() { return "oracle-native"; }
+        @Override public String getName() { return "oracle_native"; }
         @Override public Connector create(String catalogName, Map<String, String> config, ConnectorContext context) {
             return new NativeConnector(new OraClient(config));
         }

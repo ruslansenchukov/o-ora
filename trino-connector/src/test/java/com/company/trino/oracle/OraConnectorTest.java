@@ -20,6 +20,6 @@ class OraConnectorTest {
     @Test void validatesConfiguration() {
         assertThrows(IllegalArgumentException.class, () -> new OraClient(Map.of()));
         assertThrows(IllegalArgumentException.class, () -> new OraClient(Map.of("oracle.connect-string", "x", "oracle.user", "u", "oracle.password", "p", "oracle.fetch-size", "0")));
-        assertEquals("oracle-native", new OraPlugin.Factory().getName());
+        assertEquals("oracle_native", new OraPlugin.Factory().getName());
     }
 }
