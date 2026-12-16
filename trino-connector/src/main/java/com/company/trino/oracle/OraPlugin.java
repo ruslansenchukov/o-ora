@@ -25,6 +25,9 @@ public final class OraPlugin implements Plugin {
             IsolationLevel.checkConnectorSupports(IsolationLevel.READ_COMMITTED, isolation);
             return Transaction.INSTANCE;
         }
+        @Override
+        public void shutdown() {}
+
         @Override public ConnectorMetadata getMetadata(ConnectorSession session, ConnectorTransactionHandle transaction) {
             return new OraMetadata(client);
         }

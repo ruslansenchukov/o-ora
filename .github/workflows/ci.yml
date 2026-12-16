@@ -34,4 +34,5 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - run: mvn install:install-file -Dfile=oci-core/target/scala-2.12/o-ora-core.jar -DgroupId=com.company -DartifactId=o-ora-core -Dversion=0.1.2-SNAPSHOT -Dpackaging=jar -DgeneratePom=true
       - run: mvn -f trino-connector/pom.xml clean verify

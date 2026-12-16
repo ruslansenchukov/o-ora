@@ -13,6 +13,7 @@ sbt ociCore/assembly
 Switch to Java 25 and run:
 
 ```sh
+mvn install:install-file -Dfile=oci-core/target/scala-2.12/o-ora-core.jar -DgroupId=com.company -DartifactId=o-ora-core -Dversion=0.1.2-SNAPSHOT -Dpackaging=jar -DgeneratePom=true
 mvn -f trino-connector/pom.xml clean verify
 mkdir -p trino-connector/target/plugin/oracle-native
 cp oci-core/target/scala-2.12/o-ora-core.jar trino-connector/target/plugin/oracle-native/

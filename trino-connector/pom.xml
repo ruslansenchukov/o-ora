@@ -5,7 +5,7 @@
  <properties><maven.compiler.release>25</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><trino.version>484</trino.version></properties>
  <dependencies>
   <dependency><groupId>io.trino</groupId><artifactId>trino-spi</artifactId><version>${trino.version}</version><scope>provided</scope></dependency>
-  <dependency><groupId>com.company</groupId><artifactId>o-ora-core</artifactId><version>0.1.2-SNAPSHOT</version><scope>system</scope><systemPath>${project.basedir}/../oci-core/target/scala-2.12/o-ora-core.jar</systemPath></dependency>
+  <dependency><groupId>com.company</groupId><artifactId>o-ora-core</artifactId><version>0.1.2-SNAPSHOT</version></dependency>
   <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><version>5.11.4</version><scope>test</scope></dependency>
  </dependencies>
  <build><plugins>
