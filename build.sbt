@@ -9,7 +9,9 @@ val sparkVersion = "3.5.2"
 val scalaTestVersion = "3.2.19"
 val testcontainersVersion = "1.20.4"
 val jnaVersion = "5.14.0"
-val propagatedIntegrationProps = Seq("oracle11.it.enabled", "oracle11.it.image").flatMap { key =>
+val propagatedIntegrationProps = Seq("oracle11.it.enabled", "oracle11.it.image", "oracle11.jdbc.it.enabled",
+  "oracle.url", "oracle.connectString", "oracle.host", "oracle.port",
+  "oracle.serviceName", "oracle.sid", "oracle.user", "oracle.password", "oracle.it.testQuery").flatMap { key =>
   sys.props.get(key).map(value => s"-D$key=$value")
 }
 val isColimaDocker = {
