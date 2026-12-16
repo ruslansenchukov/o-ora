@@ -96,6 +96,8 @@ object OciConnection {
     var serverHandle: Pointer = null
     var sessionHandle: Pointer = null
     var serviceContextHandle: Pointer = null
+    var serverAttached = false
+    var sessionStarted = false
 
     try {
       // 1. Create environment
@@ -151,6 +153,7 @@ object OciConnection {
         connectBytes.length,
         OciMode.OCI_DEFAULT)
       OciError.checkStatus(status, errorHandle, "Failed to attach to server")
+      serverAttached = true
 
       // 5. Allocate service context
       val svcRef = new PointerByReference()
@@ -218,6 +221,7 @@ object OciConnection {
         OciCredential.OCI_CRED_RDBMS,
         OciMode.OCI_DEFAULT)
       OciError.checkStatus(status, errorHandle, "Failed to begin session")
+      sessionStarted = true
 
       // 11. Set session on service context
       status = OciLibrary.instance.OCIAttrSet(
@@ -239,6 +243,12 @@ object OciConnection {
 
     } catch {
       case e: Throwable =>
+        // End an authenticated session before freeing its handles.
+        if (sessionStarted) {
+          try {
+            OciLibrary.instance.OCISessionEnd(serviceContextHandle, errorHandle, sessionHandle, OciMode.OCI_DEFAULT)
+          } catch { case _: Throwable => }
+        }
         // Cleanup on failure
         if (sessionHandle != null) {
           try {
@@ -252,7 +262,9 @@ object OciConnection {
         }
         if (serverHandle != null) {
           try {
-            OciLibrary.instance.OCIServerDetach(serverHandle, errorHandle, OciMode.OCI_DEFAULT)
+            if (serverAttached) OciLibrary.instance.OCIServerDetach(serverHandle, errorHandle, OciMode.OCI_DEFAULT)
+          } catch { case _: Throwable => }
+          try {
             OciLibrary.instance.OCIHandleFree(serverHandle, OciHandleType.OCI_HTYPE_SERVER)
           } catch { case _: Throwable => }
         }
