@@ -36,6 +36,8 @@ final case class Oracle11Options(
     partitioning: Option[Oracle11PartitioningOptions])
     extends Serializable {
 
+  override def toString: String = "Oracle11Options(<redacted>)"
+
   lazy val relation: Oracle11Relation = Oracle11Relation.fromOptions(this)
 }
 
@@ -114,6 +116,7 @@ object Oracle11Options {
             "One of 'oracle.serviceName' or 'oracle.sid' must be provided when using host/port options")
         }
 
+        require(port <= 65535, "Option 'oracle.port' must be <= 65535")
         val connect = OciConnection.buildConnectString(host, port, serviceNameOption, sidOption)
         val logical = serviceNameOption
           .map(s => s"oci://$host:$port/service/$s")
@@ -153,6 +156,9 @@ object Oracle11Options {
       case Some(valueRaw) => parseInt(valueRaw, "schemaCacheTtlSec")
       case None           => DefaultSchemaCacheTtlSec
     }
+
+    require(maxInListSize <= 1000, "Option 'maxInListSize' must be <= 1000 for Oracle 11g")
+    require(schemaCacheTtlSec >= 0, "Option 'schemaCacheTtlSec' must be >= 0")
 
     val autoPartitionBounds = optional("autopartitionbounds")
       .map(parseBoolean(_, "autoPartitionBounds"))
