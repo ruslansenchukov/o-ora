@@ -1,0 +1,12 @@
+FROM python:3.11-slim-bookworm
+ARG TARGETARCH
+ARG OCI_VERSION=23.26.3.0.0
+RUN apt-get update && apt-get install -y --no-install-recommends openjdk-17-jre-headless curl unzip libaio1 libnsl2 && rm -rf /var/lib/apt/lists/*
+RUN set -eux; case "$TARGETARCH" in arm64) arch=arm64;; amd64) arch=x64;; *) exit 1;; esac; mkdir -p /opt/oracle; curl -fL "https://download.oracle.com/otn_software/linux/instantclient/2326300/instantclient-basiclite-linux.${arch}-${OCI_VERSION}.zip" -o /tmp/oci.zip; unzip -q /tmp/oci.zip -d /opt/oracle; rm /tmp/oci.zip; ln -s /opt/oracle/instantclient_* /opt/oracle/client
+ENV LD_LIBRARY_PATH=/opt/oracle/client
+RUN pip install --no-cache-dir pyspark==3.5.2
+COPY target/scala-2.12/spark-oracle11-0.1.2-SNAPSHOT-assembly.jar /opt/jars/native.jar
+COPY ojdbc8.jar /opt/jars/ojdbc8.jar
+COPY benchmarks/spark_benchmark.py /app/spark_benchmark.py
+COPY benchmarks/common.py /app/common.py
+CMD ["spark-submit","--master","local[1]","--driver-memory","1g","--conf","spark.ui.enabled=false","--conf","spark.driver.extraJavaOptions=-Duser.language=en -Duser.country=US","--jars","/opt/jars/native.jar,/opt/jars/ojdbc8.jar","/app/spark_benchmark.py"]

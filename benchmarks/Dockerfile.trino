@@ -1,0 +1,43 @@
+FROM redhat/ubi10-minimal:latest AS instantclient
+
+ARG TARGETARCH
+ARG OCI_VERSION=23.26.3.0.0
+
+RUN microdnf install -y unzip libaio libnsl \
+    && microdnf clean all
+
+RUN set -eux; \
+    case "$TARGETARCH" in \
+        arm64) arch=arm64 ;; \
+        amd64) arch=x64 ;; \
+        *) exit 1 ;; \
+    esac; \
+    mkdir -p /opt/oracle; \
+    curl -fL --retry 3 \
+      "https://download.oracle.com/otn_software/linux/instantclient/2326300/instantclient-basiclite-linux.${arch}-${OCI_VERSION}.zip" \
+      -o /tmp/oci.zip; \
+    unzip -q /tmp/oci.zip -d /opt/oracle; \
+    rm /tmp/oci.zip; \
+    mv /opt/oracle/instantclient_* /opt/instantclient; \
+    cp -L /usr/lib64/libaio.so.1 /opt/instantclient/; \
+    cp -L /usr/lib64/libnsl.so.1 /opt/instantclient/
+
+FROM trinodb/trino:484
+
+USER root
+
+COPY --from=instantclient /opt/instantclient/ /opt/instantclient/
+
+ENV LD_LIBRARY_PATH=/opt/instantclient
+
+COPY oci-core/target/scala-2.12/o-ora-core.jar \
+     /usr/lib/trino/plugin/oracle-native/
+
+COPY trino-connector/target/o-ora-trino-0.1.2-SNAPSHOT.jar \
+     /usr/lib/trino/plugin/oracle-native/
+
+RUN cp /usr/lib/trino/plugin/oracle/com.fasterxml.jackson.*.jar /usr/lib/trino/plugin/oracle-native/
+
+COPY benchmarks/trino/ /etc/trino/
+
+USER trino

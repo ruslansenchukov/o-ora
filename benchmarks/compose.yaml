@@ -1,0 +1,66 @@
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:-BenchSys12345}
+      APP_USER: BENCH
+      APP_USER_PASSWORD: ${BENCH_PASSWORD:-BenchUser12345}
+    ports:
+      - '127.0.0.1:15219:1521'
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    mem_limit: 3g
+    cpus: 2
+    healthcheck:
+      test: [CMD, healthcheck.sh]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+  spark:
+    profiles: [spark]
+    build:
+      context: ..
+      dockerfile: benchmarks/Dockerfile.spark
+    environment:
+      BENCH_PASSWORD: ${BENCH_PASSWORD:-BenchUser12345}
+      ROWS: ${ROWS:-100000}
+      RUNS: ${RUNS:-3}
+      FETCH_SIZE: ${FETCH_SIZE:-1000}
+      NLS_LANG: AMERICAN_AMERICA.AL32UTF8
+    volumes:
+      - ./results:/results
+    mem_limit: 2g
+    cpus: 1
+    depends_on:
+      oracle:
+        condition: service_healthy
+  trino:
+    profiles: [trino]
+    build:
+      context: ..
+      dockerfile: benchmarks/Dockerfile.trino
+    environment:
+      BENCH_PASSWORD: ${BENCH_PASSWORD:-BenchUser12345}
+      NLS_LANG: AMERICAN_AMERICA.AL32UTF8
+    ports:
+      - '127.0.0.1:18080:8080'
+    mem_limit: 2g
+    cpus: 1
+    depends_on:
+      oracle:
+        condition: service_healthy
+  runner:
+    profiles: [tools]
+    build:
+      context: .
+      dockerfile: Dockerfile.runner
+    environment:
+      BENCH_PASSWORD: ${BENCH_PASSWORD:-BenchUser12345}
+      ROWS: ${ROWS:-100000}
+      RUNS: ${RUNS:-3}
+    volumes:
+      - ./results:/results
+    mem_limit: 512m
+    cpus: 0.5
+volumes:
+  oracle-data:
